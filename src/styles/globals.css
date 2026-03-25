@@ -1,0 +1,458 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ============================
+   DESIGN SYSTEM — STICHY
+   Whimsical Minimalism
+   ============================ */
+
+:root {
+  /* Warm Cream Backgrounds */
+  --bg-primary: #FBF9F6;
+  --bg-secondary: #F5F4F0;
+  --bg-tertiary: #EFEDE8;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #FEFEFE;
+  --bg-card-warm: #FDF8F3;
+  --bg-input: #F7F5F2;
+
+  /* Earthy Accent Colors */
+  --accent-pistachio: #A8B89C;
+  --accent-terracotta: #C4856A;
+  --accent-pale-yellow: #E8D5A3;
+  --accent-lavender: #B8A9C9;
+  --accent-sage: #8FA387;
+  --accent-blush: #D4A0A0;
+
+  /* Stitch Blue — high-contrast accent ONLY */
+  --stitch-blue: #3B3FC7;
+  --stitch-blue-light: #5B5FD7;
+  --stitch-blue-bg: rgba(59, 63, 199, 0.08);
+  --stitch-blue-glow: rgba(59, 63, 199, 0.15);
+
+  /* Functional Colors */
+  --accent-success: #7CB37C;
+  --accent-warning: #D4A843;
+  --accent-danger: #C75B5B;
+  --accent-info: #6B9FC7;
+
+  /* Macro Colors — Earthy */
+  --macro-protein: #A8B89C;
+  --macro-carbs: #E8D5A3;
+  --macro-fats: #C4856A;
+  --macro-calories: #3B3FC7;
+
+  /* Text */
+  --text-primary: #2D2A26;
+  --text-secondary: #6B6560;
+  --text-tertiary: #A39E98;
+  --text-accent: #3B3FC7;
+  --text-warm: #8B7355;
+
+  /* Borders */
+  --border-subtle: rgba(45, 42, 38, 0.06);
+  --border-medium: rgba(45, 42, 38, 0.10);
+  --border-warm: rgba(196, 133, 106, 0.20);
+  --border-accent: rgba(59, 63, 199, 0.20);
+
+  /* Spacing Scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Border Radius — generously rounded */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  /* Shadows — warm, diffuse, papery */
+  --shadow-sm: 0 2px 8px rgba(60, 50, 40, 0.06);
+  --shadow-md: 0 4px 20px rgba(60, 50, 40, 0.08);
+  --shadow-lg: 0 8px 40px rgba(60, 50, 40, 0.10);
+  --shadow-xl: 0 12px 48px rgba(60, 50, 40, 0.12);
+  --shadow-float: 0 8px 32px rgba(60, 50, 40, 0.10), 0 2px 8px rgba(60, 50, 40, 0.04);
+  --shadow-card: 0 4px 24px rgba(60, 50, 40, 0.07);
+  --shadow-button: 0 4px 16px rgba(59, 63, 199, 0.18);
+
+  /* Typography */
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Z-Index Scale */
+  --z-base: 1;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+  --z-tooltip: 500;
+
+  /* Safe areas for mobile */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-height: 64px;
+  --bottom-nav-height: 72px;
+}
+
+/* ============================
+   GLOBAL RESET & BASE
+   ============================ */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Subtle warm paper texture background */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(168, 184, 156, 0.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(196, 133, 106, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 50% 10%, rgba(232, 213, 163, 0.04) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  outline: none;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+/* Monospace micro-copy utility */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+}
+
+/* ============================
+   KEYFRAME ANIMATIONS
+   ============================ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  25% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+
+  75% {
+    transform: translateY(4px) rotate(-1deg);
+  }
+}
+
+@keyframes wiggle {
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  15% {
+    transform: rotate(12deg);
+  }
+
+  30% {
+    transform: rotate(-6deg);
+  }
+
+  45% {
+    transform: rotate(8deg);
+  }
+
+  60% {
+    transform: rotate(-3deg);
+  }
+
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes breathe {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes gentleBob {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================
+   ANIMATION UTILITIES
+   ============================ */
+
+.animate-fade-in {
+  animation: fadeIn var(--transition-base) ease-out;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp var(--transition-slow) ease-out;
+}
+
+.animate-fade-in-down {
+  animation: fadeInDown var(--transition-slow) ease-out;
+}
+
+.animate-scale-in {
+  animation: scaleIn var(--transition-spring) ease-out;
+}
+
+.animate-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.animate-breathe {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-bob {
+  animation: gentleBob 2.5s ease-in-out infinite;
+}
+
+/* ============================
+   PAGE LAYOUT
+   ============================ */
+
+.page-shell {
+  min-height: 100dvh;
+  padding: var(--space-5);
+  padding-top: calc(var(--safe-top) + var(--space-5));
+  padding-bottom: calc(var(--safe-bottom) + var(--bottom-nav-height) + var(--space-5));
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.page-shell--no-nav {
+  padding-bottom: calc(var(--safe-bottom) + var(--space-5));
+}
+
+/* ============================
+   SCROLLBAR STYLING
+   ============================ */
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* ============================
+   SELECTION
+   ============================ */
+
+::selection {
+  background: rgba(59, 63, 199, 0.15);
+  color: var(--text-primary);
+}

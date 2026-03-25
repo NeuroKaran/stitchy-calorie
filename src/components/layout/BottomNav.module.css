@@ -1,0 +1,100 @@
+.nav {
+    position: fixed;
+    bottom: var(--space-4);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: var(--space-2);
+    width: calc(100% - var(--space-10));
+    max-width: 420px;
+    height: var(--bottom-nav-height);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    padding: 0 var(--space-3);
+    z-index: var(--z-sticky);
+    box-shadow: var(--shadow-float);
+    animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateX(-50%) translateY(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: var(--space-2);
+    text-decoration: none;
+    transition: all var(--transition-base);
+    position: relative;
+    flex: 1;
+}
+
+.label {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    transition: color var(--transition-base);
+}
+
+.active .label {
+    color: var(--stitch-blue);
+    font-weight: 600;
+}
+
+/* Active indicator dot */
+.active::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--stitch-blue);
+}
+
+/* CTA (Scan) button */
+.cta {
+    position: relative;
+    flex: 0;
+}
+
+.ctaButton {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--bg-card-warm);
+    border: 2px solid var(--border-warm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-base);
+    box-shadow: var(--shadow-md);
+    margin-top: -12px;
+}
+
+.ctaButton:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-lg);
+}
+
+.cta:active .ctaButton {
+    transform: scale(0.95);
+}

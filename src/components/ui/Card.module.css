@@ -1,0 +1,39 @@
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    transition: all var(--transition-base);
+    width: 100%;
+    text-align: left;
+    box-shadow: var(--shadow-card);
+}
+
+/* Variants */
+.gradient {
+    background: var(--bg-card-warm);
+    border-color: var(--border-warm);
+}
+
+.outline {
+    background: transparent;
+    border-color: var(--border-medium);
+    box-shadow: none;
+}
+
+/* Interactive states */
+.hoverable:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-medium);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.clickable {
+    cursor: pointer;
+}
+
+.clickable:active {
+    transform: scale(0.98);
+    box-shadow: var(--shadow-sm);
+}
