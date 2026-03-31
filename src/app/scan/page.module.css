@@ -5,7 +5,24 @@
     background: var(--bg-primary);
 }
 
-/* Camera View */
+/* Back button over camera */
+.backArea {
+    position: absolute;
+    top: calc(var(--safe-top) + var(--space-4));
+    left: var(--space-4);
+    z-index: 10;
+}
+
+.backBtnCamera {
+    background: rgba(0, 0, 0, 0.25) !important;
+    color: white !important;
+    backdrop-filter: blur(12px);
+}
+
+.backBtnCamera:hover {
+    background: rgba(0, 0, 0, 0.4) !important;
+}
+
 .cameraView {
     position: relative;
     height: 100dvh;
@@ -140,12 +157,51 @@
     bottom: 0;
     left: 0;
     right: 0;
-    padding: var(--space-8) var(--space-5) calc(var(--safe-bottom) + var(--space-8));
+    padding: var(--space-6) var(--space-5) calc(var(--safe-bottom) + 48px);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-5);
+    gap: var(--space-4);
     z-index: 5;
+}
+
+.captureRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-6);
+    width: 100%;
+}
+
+.galleryBtn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-sm);
+}
+
+.galleryBtn:hover {
+    background: rgba(255, 255, 255, 0.4);
+    transform: scale(1.05);
+}
+
+.galleryBtn:active {
+    transform: scale(0.95);
+}
+
+.galleryBtnSpacer {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
 }
 
 .captureHint {

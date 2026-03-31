@@ -8,12 +8,13 @@ import Card from '@/components/ui/Card';
 import SkeletonLoader from '@/components/ui/SkeletonLoader';
 import BottomNav from '@/components/layout/BottomNav';
 import StitchMascot from '@/components/ui/StitchMascot';
+import BackButton from '@/components/ui/BackButton';
 import styles from './page.module.css';
 
 export default function ScanPage() {
     const router = useRouter();
     const { addMeal, isScanning, setScanning } = useStore();
-    const [phase, setPhase] = useState('camera'); // camera | recording | processing | results
+    const [phase, setPhase] = useState('camera'); // camera | recording | processing | results | noFood
     const [capturedImage, setCapturedImage] = useState(null);
     const [audioBlob, setAudioBlob] = useState(null);
     const [result, setResult] = useState(null);
@@ -24,6 +25,7 @@ export default function ScanPage() {
     const streamRef = useRef(null);
     const mediaRecorderRef = useRef(null);
     const chunksRef = useRef([]);
+    const fileInputRef = useRef(null);
 
     // Start camera preview
     const startCamera = useCallback(async () => {
@@ -108,6 +110,25 @@ export default function ScanPage() {
         }
     };
 
+    // Handle gallery image upload
+    const handleGalleryUpload = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const imageData = ev.target.result;
+            setCapturedImage(imageData);
+            setPhase('processing');
+            stopCamera();
+            processPayload(imageData, null);
+        };
+        reader.readAsDataURL(file);
+
+        // Reset file input so the same file can be selected again
+        e.target.value = '';
+    };
+
     // Process the multimodal payload
     const processPayload = async (image, audio) => {
         setScanning(true);
@@ -128,24 +149,25 @@ export default function ScanPage() {
             });
 
             if (!response.ok) {
-                throw new Error('Failed to analyze food');
+                const errData = await response.json().catch(() => ({}));
+                throw new Error(errData.error || `Analysis failed (${response.status})`);
             }
 
             const data = await response.json();
+
+            // Handle "no food detected" — Gemini returned empty items
+            if (!data.items || data.items.length === 0) {
+                setPhase('noFood');
+                return;
+            }
+
             setResult(data);
             setPhase('results');
         } catch (err) {
-            // For demo: generate mock result
-            const mockResult = {
-                items: [
-                    { name: 'Roti', quantity: '2 pieces', calories: 240, protein_g: 6, carbs_g: 48, fats_g: 4, confidence: 0.95, source: 'image' },
-                    { name: 'Palak Paneer', quantity: '1 bowl (200g)', calories: 320, protein_g: 14, carbs_g: 12, fats_g: 24, confidence: 0.88, source: 'voice+image' },
-                    { name: 'Salted Buttermilk', quantity: '1 glass', calories: 45, protein_g: 2, carbs_g: 4, fats_g: 2, confidence: 0.92, source: 'voice' },
-                ],
-                total: { calories: 605, protein_g: 22, carbs_g: 64, fats_g: 30 },
-            };
-            setResult(mockResult);
-            setPhase('results');
+            console.error('Food analysis error:', err);
+            setError(err.message || 'Failed to analyze food. Please try again.');
+            setPhase('camera');
+            startCamera();
         } finally {
             setScanning(false);
             stopCamera();
@@ -189,6 +211,11 @@ export default function ScanPage() {
                 {/* Camera Phase */}
                 {(phase === 'camera' || phase === 'recording') && (
                     <div className={styles.cameraView}>
+                        {/* Back button */}
+                        <div className={styles.backArea}>
+                            <BackButton className={styles.backBtnCamera} />
+                        </div>
+
                         <video
                             ref={(el) => {
                                 videoRef.current = el;
@@ -216,7 +243,16 @@ export default function ScanPage() {
                             </div>
                         )}
 
-                        {/* Capture button */}
+                        {/* Hidden file input for gallery */}
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleGalleryUpload}
+                            style={{ display: 'none' }}
+                        />
+
+                        {/* Capture button area */}
                         <div className={styles.captureArea}>
                             <p className={styles.captureHint}>
                                 {phase === 'camera'
@@ -224,31 +260,50 @@ export default function ScanPage() {
                                     : 'Release when finished speaking'}
                             </p>
 
-                            {phase === 'camera' ? (
+                            <div className={styles.captureRow}>
+                                {/* Gallery button */}
                                 <button
-                                    className={styles.captureBtn}
-                                    onMouseDown={startRecording}
-                                    onTouchStart={startRecording}
+                                    className={styles.galleryBtn}
+                                    onClick={() => fileInputRef.current?.click()}
+                                    title="Upload from gallery"
                                 >
-                                    <div className={styles.captureBtnInner}>
-                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
-                                            <circle cx="12" cy="12" r="10" />
-                                            <circle cx="12" cy="12" r="3" fill="white" />
-                                        </svg>
-                                    </div>
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                        <circle cx="8.5" cy="8.5" r="1.5" />
+                                        <polyline points="21 15 16 10 5 21" />
+                                    </svg>
                                 </button>
-                            ) : (
-                                <button
-                                    className={`${styles.captureBtn} ${styles.recording}`}
-                                    onMouseUp={stopRecording}
-                                    onTouchEnd={stopRecording}
-                                >
-                                    <div className={styles.captureBtnInner}>
-                                        <div className={styles.stopIcon} />
-                                    </div>
-                                    <div className={styles.pulseRing} />
-                                </button>
-                            )}
+
+                                {/* Camera capture / stop button */}
+                                {phase === 'camera' ? (
+                                    <button
+                                        className={styles.captureBtn}
+                                        onMouseDown={startRecording}
+                                        onTouchStart={startRecording}
+                                    >
+                                        <div className={styles.captureBtnInner}>
+                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
+                                                <circle cx="12" cy="12" r="10" />
+                                                <circle cx="12" cy="12" r="3" fill="white" />
+                                            </svg>
+                                        </div>
+                                    </button>
+                                ) : (
+                                    <button
+                                        className={`${styles.captureBtn} ${styles.recording}`}
+                                        onMouseUp={stopRecording}
+                                        onTouchEnd={stopRecording}
+                                    >
+                                        <div className={styles.captureBtnInner}>
+                                            <div className={styles.stopIcon} />
+                                        </div>
+                                        <div className={styles.pulseRing} />
+                                    </button>
+                                )}
+
+                                {/* Spacer to center the capture button */}
+                                <div className={styles.galleryBtnSpacer} />
+                            </div>
                         </div>
                     </div>
                 )}
@@ -271,6 +326,26 @@ export default function ScanPage() {
                     </div>
                 )}
 
+                {/* No Food Detected Phase */}
+                {phase === 'noFood' && (
+                    <div className={styles.processingView}>
+                        <div className={styles.processingContent}>
+                            <div className={styles.processingIcon}>
+                                <StitchMascot mood="sleeping" size={80} />
+                            </div>
+                            <h2 className={styles.processingTitle}>No Food Detected</h2>
+                            <p className={styles.processingDesc}>
+                                Stitch couldn&apos;t find any food in this image. Try pointing the camera at your meal and make sure it&apos;s clearly visible.
+                            </p>
+                            <div className={styles.resultActions} style={{ marginTop: '24px' }}>
+                                <Button variant="primary" onClick={retake} fullWidth size="lg">
+                                    Try Again
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 {/* Results Phase */}
                 {phase === 'results' && result && (
                     <div className={styles.resultsView}>
@@ -287,6 +362,7 @@ export default function ScanPage() {
                         {/* Captured image preview - Polaroid style */}
                         {capturedImage && (
                             <div className={styles.imagePreview}>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={capturedImage} alt="Captured meal" className={styles.previewImg} />
                             </div>
                         )}
@@ -363,7 +439,7 @@ export default function ScanPage() {
                     </div>
                 )}
             </main>
-            {!['processing', 'results'].includes(phase) && <BottomNav />}
+            {phase === 'results' && <BottomNav />}
         </>
     );
 }

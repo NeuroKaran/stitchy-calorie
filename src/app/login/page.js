@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import useStore from '@/store/useStore';
+import { supabase } from '@/lib/supabase';
 import Button from '@/components/ui/Button';
 import StitchMascot from '@/components/ui/StitchMascot';
 import styles from './page.module.css';
@@ -11,6 +12,7 @@ import styles from './page.module.css';
 export default function LoginPage() {
     const router = useRouter();
     const setUser = useStore((s) => s.setUser);
+    const setProfile = useStore((s) => s.setProfile);
     const [mode, setMode] = useState('login');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -24,11 +26,86 @@ export default function LoginPage() {
         setError('');
 
         try {
-            await new Promise((res) => setTimeout(res, 800));
-            setUser({ id: '1', email, name: name || email.split('@')[0] });
-            router.push('/dashboard');
+            if (mode === 'signup') {
+                // Sign up with Supabase
+                const { data, error: signUpError } = await supabase.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: { name: name || email.split('@')[0] },
+                    },
+                });
+
+                if (signUpError) throw signUpError;
+
+                // Store user in Zustand
+                const userName = name || data.user?.user_metadata?.name || email.split('@')[0];
+                setUser({
+                    id: data.user.id,
+                    email: data.user.email,
+                    name: userName,
+                });
+
+                const currentProfile = useStore.getState().profile;
+                await supabase.from('profiles').upsert({
+                    id: data.user.id,
+                    name: userName,
+                    age: currentProfile.age,
+                    gender: currentProfile.gender,
+                    height: currentProfile.height,
+                    weight: currentProfile.weight,
+                    activity_level: currentProfile.activityLevel,
+                    diet_type: currentProfile.dietType,
+                    goal: currentProfile.goal,
+                    target_calories: null,
+                    updated_at: new Date().toISOString(),
+                });
+
+                setProfile({ name: userName });
+                router.push('/dashboard');
+            } else {
+                // Sign in with Supabase
+                const { data, error: signInError } = await supabase.auth.signInWithPassword({
+                    email,
+                    password,
+                });
+
+                if (signInError) throw signInError;
+
+                // Store user in Zustand
+                const userName = data.user?.user_metadata?.name || email.split('@')[0];
+                setUser({
+                    id: data.user.id,
+                    email: data.user.email,
+                    name: userName,
+                });
+
+                // Fetch existing profile from Supabase
+                const { data: profileData, error: profileError } = await supabase
+                    .from('profiles')
+                    .select('*')
+                    .eq('id', data.user.id)
+                    .single();
+
+                if (profileData && !profileError) {
+                    setProfile({
+                        name: userName,
+                        age: profileData.age,
+                        gender: profileData.gender,
+                        height: profileData.height,
+                        weight: profileData.weight,
+                        activityLevel: profileData.activity_level,
+                        dietType: profileData.diet_type,
+                        goal: profileData.goal,
+                    });
+                } else {
+                    setProfile({ name: userName });
+                }
+
+                router.push('/dashboard');
+            }
         } catch (err) {
-            setError(err.message || 'Authentication failed');
+            setError(err.message || 'Authentication failed. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -117,7 +194,7 @@ export default function LoginPage() {
                         variant="secondary"
                         fullWidth
                         onClick={() => {
-                            setUser({ id: '1', email: 'guest@stichy.app', name: 'Guest' });
+                            setUser({ id: 'guest', email: 'guest@stichy.app', name: 'Guest' });
                             router.push('/dashboard');
                         }}
                     >
@@ -129,7 +206,10 @@ export default function LoginPage() {
                         <button
                             type="button"
                             className={styles.switchBtn}
-                            onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
+                            onClick={() => {
+                                setMode(mode === 'login' ? 'signup' : 'login');
+                                setError('');
+                            }}
                         >
                             {mode === 'login' ? 'Sign Up' : 'Sign In'}
                         </button>

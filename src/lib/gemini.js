@@ -107,7 +107,7 @@ export async function analyzeFood(imageBase64, audioTranscript = '') {
 
     try {
         const response = await client.models.generateContent({
-            model: 'gemini-2.5-flash-preview-05-20',
+            model: 'gemini-2.5-flash',
             contents: [{ role: 'user', parts }],
             config: {
                 systemInstruction: SYSTEM_PROMPT,
@@ -267,7 +267,7 @@ Provide a comprehensive health analysis based on this dietary data.`;
 
     try {
         const response = await client.models.generateContent({
-            model: 'gemini-2.5-flash-preview-05-20',
+            model: 'gemini-2.5-flash',
             contents: [{ role: 'user', parts: [{ text: textPrompt }] }],
             config: {
                 systemInstruction: HEALTH_SYSTEM_PROMPT,

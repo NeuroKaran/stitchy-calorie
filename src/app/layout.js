@@ -1,14 +1,20 @@
 import '@/styles/globals.css';
+import ClientProviders from '@/components/providers/ClientProviders';
 
 export const metadata = {
-  title: 'Stichy — Smart Indian Calorie Tracker',
+  title: 'Stitchy — Smart Indian Calorie Tracker',
   description: 'AI-powered multimodal dietary tracking designed for Indian cuisine. Snap a photo, speak your ingredients, get instant nutritional breakdown.',
   keywords: 'calorie tracker, indian food, nutrition, AI, diet, health, macros',
-  authors: [{ name: 'Stichy' }],
-  viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
+  authors: [{ name: 'Stitchy' }],
   icons: {
     icon: '/mascots/waving.svg',
   },
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }) {
@@ -20,8 +26,9 @@ export default function RootLayout({ children }) {
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
       </head>
       <body>
-        {children}
+        <ClientProviders>{children}</ClientProviders>
       </body>
     </html>
   );
 }
+

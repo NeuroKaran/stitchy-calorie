@@ -9,6 +9,7 @@ import { DIET_TYPES, ACTIVITY_LEVELS, GOALS, GENDERS } from '@/lib/constants';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import StitchMascot from '@/components/ui/StitchMascot';
+import BackButton from '@/components/ui/BackButton';
 import styles from './page.module.css';
 
 const TOTAL_STEPS = 6;
@@ -77,6 +78,7 @@ export default function OnboardingPage() {
         <main className={styles.page}>
             {/* Progress bar */}
             <div className={styles.progressContainer}>
+                {step === 0 && <BackButton />}
                 <div className={styles.progressBar}>
                     <div
                         className={styles.progressFill}

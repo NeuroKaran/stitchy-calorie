@@ -4,6 +4,7 @@ import useStore from '@/store/useStore';
 import Card from '@/components/ui/Card';
 import BottomNav from '@/components/layout/BottomNav';
 import StitchMascot from '@/components/ui/StitchMascot';
+import BackButton from '@/components/ui/BackButton';
 import styles from './page.module.css';
 
 export default function HistoryPage() {
@@ -22,7 +23,9 @@ export default function HistoryPage() {
     const formatDate = (dateStr) => {
         const date = new Date(dateStr);
         const today = new Date().toDateString();
-        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        const y = new Date();
+        y.setDate(y.getDate() - 1);
+        const yesterday = y.toDateString();
 
         if (dateStr === today) return 'Today';
         if (dateStr === yesterday) return 'Yesterday';
@@ -36,8 +39,11 @@ export default function HistoryPage() {
         <>
             <main className={styles.page}>
                 <header className={styles.header}>
-                    <h1 className={styles.title}>History</h1>
-                    <p className={styles.subtitle}>{meals.length} record{meals.length !== 1 ? 's' : ''} in journal</p>
+                    <BackButton />
+                    <div>
+                        <h1 className={styles.title}>History</h1>
+                        <p className={styles.subtitle}>{meals.length} record{meals.length !== 1 ? 's' : ''} in journal</p>
+                    </div>
                 </header>
 
                 {dateKeys.length === 0 ? (

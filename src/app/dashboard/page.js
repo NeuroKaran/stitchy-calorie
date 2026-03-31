@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import useStore from '@/store/useStore';
 import BottomNav from '@/components/layout/BottomNav';
 import ProgressRing from '@/components/ui/ProgressRing';
@@ -16,6 +16,7 @@ export default function DashboardPage() {
     const { profile, nutritionTargets, meals, getDailyTotals, insights } = useStore();
     const totals = getDailyTotals();
     const { targetCalories, macros } = nutritionTargets;
+    const [expandedMealId, setExpandedMealId] = useState(null);
 
     const remaining = targetCalories - totals.calories;
     const calorieProgress = (totals.calories / targetCalories) * 100;
@@ -33,6 +34,10 @@ export default function DashboardPage() {
         return 'Good Evening';
     };
 
+    const toggleMealExpand = (mealId) => {
+        setExpandedMealId(expandedMealId === mealId ? null : mealId);
+    };
+
     return (
         <>
             <main className={styles.page}>
@@ -43,7 +48,6 @@ export default function DashboardPage() {
                     <span className={styles.hibiscus} style={{ bottom: '20%', right: '12%', fontSize: '14px' }}>🌸</span>
                 </div>
 
-                {/* Header */}
                 <header className={styles.header}>
                     <div className={styles.headerInfo}>
                         <div className={styles.greetingWrapper}>
@@ -52,8 +56,14 @@ export default function DashboardPage() {
                         </div>
                         <h1 className={styles.name}>{profile.name || 'Foodie'}</h1>
                     </div>
-                    <div className={styles.dateChip}>
-                        {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
+                    <div className={styles.headerActions}>
+                        <div className={styles.dateChip}>
+                            {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
+                        </div>
+                        <Link href="/settings" className={styles.settingsChip}>
+                            <span>⚙️</span>
+                            <span>Settings</span>
+                        </Link>
                     </div>
                 </header>
 
@@ -160,7 +170,7 @@ export default function DashboardPage() {
                     {/* Today's Meals Journal */}
                     <section className={styles.mealsSection}>
                         <div className={styles.sectionHeader}>
-                            <h2 className={styles.sectionTitle}>Today's Logs</h2>
+                            <h2 className={styles.sectionTitle}>Today&apos;s Logs</h2>
                             <span className={styles.mealCount}>{todayMeals.length} records</span>
                         </div>
 
@@ -177,34 +187,70 @@ export default function DashboardPage() {
                         ) : (
                             <div className={styles.mealList}>
                                 {todayMeals.map((meal) => (
-                                    <Card key={meal.id} hoverable className={styles.mealBento}>
-                                        <div className={styles.mealCard}>
-                                            <div className={styles.mealInfo}>
-                                                <div className={styles.mealType}>
-                                                    {meal.type === 'breakfast' && '🌅'}
-                                                    {meal.type === 'lunch' && '☀️'}
-                                                    {meal.type === 'snack' && '🍿'}
-                                                    {meal.type === 'dinner' && '🌙'}
-                                                    {!meal.type && '🍛'}
-                                                    <span>{meal.type ? meal.type.charAt(0).toUpperCase() + meal.type.slice(1) : 'Meal'}</span>
+                                    <div key={meal.id} onClick={() => toggleMealExpand(meal.id)} style={{ cursor: 'pointer' }}>
+                                        <Card hoverable className={styles.mealBento}>
+                                            <div className={styles.mealCard}>
+                                                <div className={styles.mealInfo}>
+                                                    <div className={styles.mealType}>
+                                                        {meal.type === 'breakfast' && '🌅'}
+                                                        {meal.type === 'lunch' && '☀️'}
+                                                        {meal.type === 'snack' && '🍿'}
+                                                        {meal.type === 'dinner' && '🌙'}
+                                                        {!meal.type && '🍛'}
+                                                        <span>{meal.type ? meal.type.charAt(0).toUpperCase() + meal.type.slice(1) : 'Meal'}</span>
+                                                    </div>
+                                                    <div className={styles.mealItems}>
+                                                        {meal.items?.slice(0, 3).map((item, i) => (
+                                                            <span key={i} className={styles.mealItemName}>
+                                                                {item.name}{i < Math.min(meal.items.length, 3) - 1 ? ', ' : ''}
+                                                            </span>
+                                                        ))}
+                                                        {meal.items?.length > 3 && (
+                                                            <span className={styles.mealMore}>+{meal.items.length - 3}</span>
+                                                        )}
+                                                    </div>
                                                 </div>
-                                                <div className={styles.mealItems}>
-                                                    {meal.items?.slice(0, 3).map((item, i) => (
-                                                        <span key={i} className={styles.mealItemName}>
-                                                            {item.name}{i < Math.min(meal.items.length, 3) - 1 ? ', ' : ''}
-                                                        </span>
-                                                    ))}
-                                                    {meal.items?.length > 3 && (
-                                                        <span className={styles.mealMore}>+{meal.items.length - 3}</span>
-                                                    )}
+                                                <div className={styles.mealCalories}>
+                                                    <span className={styles.mealCalNum}>{meal.totalCalories}</span>
+                                                    <span className={styles.mealCalUnit}>kcal</span>
                                                 </div>
                                             </div>
-                                            <div className={styles.mealCalories}>
-                                                <span className={styles.mealCalNum}>{meal.totalCalories}</span>
-                                                <span className={styles.mealCalUnit}>kcal</span>
-                                            </div>
-                                        </div>
-                                    </Card>
+
+                                            {/* Expandable detail section */}
+                                            <AnimatePresence>
+                                                {expandedMealId === meal.id && (
+                                                    <motion.div
+                                                        initial={{ height: 0, opacity: 0 }}
+                                                        animate={{ height: 'auto', opacity: 1 }}
+                                                        exit={{ height: 0, opacity: 0 }}
+                                                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                                                        className={styles.mealExpanded}
+                                                    >
+                                                        <div className={styles.expandedDivider} />
+                                                        <div className={styles.expandedHeader}>
+                                                            <span>Item</span>
+                                                            <span>Cal</span>
+                                                            <span>Pro</span>
+                                                            <span>Carb</span>
+                                                            <span>Fat</span>
+                                                        </div>
+                                                        {meal.items?.map((item, idx) => (
+                                                            <div key={idx} className={styles.expandedRow}>
+                                                                <div className={styles.expandedItemInfo}>
+                                                                    <span className={styles.expandedItemName}>{item.name}</span>
+                                                                    <span className={styles.expandedItemQty}>{item.quantity}</span>
+                                                                </div>
+                                                                <span className={styles.expandedVal}>{item.calories}</span>
+                                                                <span className={styles.expandedVal} style={{ color: 'var(--macro-protein)' }}>{item.protein_g}g</span>
+                                                                <span className={styles.expandedVal} style={{ color: 'var(--macro-carbs)' }}>{item.carbs_g}g</span>
+                                                                <span className={styles.expandedVal} style={{ color: 'var(--macro-fats)' }}>{item.fats_g}g</span>
+                                                            </div>
+                                                        ))}
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
+                                        </Card>
+                                    </div>
                                 ))}
                             </div>
                         )}

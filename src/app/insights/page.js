@@ -8,6 +8,7 @@ import ProgressRing from '@/components/ui/ProgressRing';
 import SkeletonLoader from '@/components/ui/SkeletonLoader';
 import BottomNav from '@/components/layout/BottomNav';
 import StitchMascot from '@/components/ui/StitchMascot';
+import BackButton from '@/components/ui/BackButton';
 import styles from './page.module.css';
 
 export default function InsightsPage() {
@@ -130,13 +131,16 @@ export default function InsightsPage() {
         return (
             <>
                 <main className={styles.page}>
+                    <header className={styles.header}>
+                        <BackButton />
+                    </header>
                     <div className={styles.emptyState}>
                         <div className={styles.mascotWrap}>
                             <StitchMascot mood="surfing" size={96} />
                         </div>
                         <h1 className={styles.emptyTitle}>Insights</h1>
                         <p className={styles.emptyDesc}>
-                            Log your meals for a few days to unlock Stitch's personalized health analysis and tips.
+                            Log your meals for a few days to unlock Stitch&apos;s personalized health analysis and tips.
                         </p>
                     </div>
                 </main>
@@ -149,8 +153,11 @@ export default function InsightsPage() {
         <>
             <main className={styles.page}>
                 <header className={styles.header}>
-                    <h1 className={styles.title}>Insights</h1>
-                    <p className={styles.subtitle}>AI-powered nutrition analysis</p>
+                    <BackButton />
+                    <div>
+                        <h1 className={styles.title}>Insights</h1>
+                        <p className={styles.subtitle}>AI-powered nutrition analysis</p>
+                    </div>
                 </header>
 
                 {insightsLoading ? (

@@ -4,26 +4,51 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import useStore from '@/store/useStore';
+import { supabase } from '@/lib/supabase';
 import StitchMascot from '@/components/ui/StitchMascot';
 import styles from './page.module.css';
 
 export default function Home() {
   const router = useRouter();
   const user = useStore((s) => s.user);
+  const setUser = useStore((s) => s.setUser);
   const onboardingComplete = useStore((s) => s.onboardingComplete);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!onboardingComplete) {
-        router.push('/onboarding');
-      } else if (!user) {
-        router.push('/login');
-      } else {
-        router.push('/dashboard');
+    const checkSessionAndRedirect = async () => {
+      // Check for active Supabase session
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user && !user) {
+          // Restore user from Supabase session
+          setUser({
+            id: session.user.id,
+            email: session.user.email,
+            name: session.user.user_metadata?.name || session.user.email?.split('@')[0],
+          });
+        }
+      } catch (err) {
+        // Session check failed, continue with normal flow
+        console.error('Session check error:', err);
       }
-    }, 2200);
-    return () => clearTimeout(timer);
-  }, [onboardingComplete, user, router]);
+
+      // Redirect after splash delay
+      setTimeout(() => {
+        const currentUser = useStore.getState().user;
+        const isOnboarded = useStore.getState().onboardingComplete;
+
+        if (!isOnboarded) {
+          router.push('/onboarding');
+        } else if (!currentUser) {
+          router.push('/login');
+        } else {
+          router.push('/dashboard');
+        }
+      }, 2200);
+    };
+
+    checkSessionAndRedirect();
+  }, [router, user, setUser]);
 
   return (
     <main className={styles.splash}>
